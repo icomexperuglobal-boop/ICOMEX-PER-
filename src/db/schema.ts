@@ -1,5 +1,5 @@
 // ============================================================================
-// RSL PRISMA System — Drizzle schema (PostgreSQL)
+// RSL PRISMA System - Drizzle schema (SQLite)
 //
 // Pipeline: Protocol -> Identification -> Deduplication -> Prescreening ->
 // Screening 1 (title/abstract) -> Full-text retrieval -> Screening 2
@@ -9,16 +9,18 @@
 // "Enum-like" text columns are constrained by TS unions in src/types/domain.ts
 // (no native enum type is used here), see the comment above each such column.
 // ============================================================================
-import { pgTable, text, integer, real, boolean, timestamp, primaryKey, index, uniqueIndex } from "drizzle-orm/pg-core";
-import { relations, sql } from "drizzle-orm";
+import { sqliteTable, text, integer, real, primaryKey, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { relations } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 
 const id = () => text("id").primaryKey().$defaultFn(() => createId());
+const boolean = (name: string) => integer(name, { mode: "boolean" });
+const timestamp = (name: string, _config?: { mode?: "date" }) => integer(name, { mode: "timestamp" });
 const now = () => timestamp("created_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
 const updated = () => timestamp("updated_at", { mode: "date" }).notNull().$defaultFn(() => new Date());
 
 // ----------------------------------------------------------------------------
-export const projects = pgTable("projects", {
+export const projects = sqliteTable("projects", {
   id: id(),
   name: text("name").notNull(),
   titleEn: text("title_en").default(""),
@@ -43,7 +45,7 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
 // ----------------------------------------------------------------------------
 // Protocol
 // ----------------------------------------------------------------------------
-export const protocols = pgTable("protocols", {
+export const protocols = sqliteTable("protocols", {
   id: id(),
   projectId: text("project_id").notNull().unique().references(() => projects.id, { onDelete: "cascade" }),
   objective: text("objective").default(""),
@@ -59,7 +61,7 @@ export const protocolsRelations = relations(protocols, ({ one, many }) => ({
   criteria: many(criteria),
 }));
 
-export const researchQuestions = pgTable("research_questions", {
+export const researchQuestions = sqliteTable("research_questions", {
   id: id(),
   protocolId: text("protocol_id").notNull().references(() => protocols.id, { onDelete: "cascade" }),
   code: text("code").notNull(),
@@ -72,7 +74,7 @@ export const researchQuestionsRelations = relations(researchQuestions, ({ one })
 }));
 
 // type: "INCLUSION" | "EXCLUSION"
-export const criteria = pgTable("criteria", {
+export const criteria = sqliteTable("criteria", {
   id: id(),
   protocolId: text("protocol_id").notNull().references(() => protocols.id, { onDelete: "cascade" }),
   type: text("type").notNull(),
@@ -88,7 +90,7 @@ export const criteriaRelations = relations(criteria, ({ one, many }) => ({
 // ----------------------------------------------------------------------------
 // Search databases
 // ----------------------------------------------------------------------------
-export const searchDatabases = pgTable("search_databases", {
+export const searchDatabases = sqliteTable("search_databases", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
@@ -113,7 +115,7 @@ export const searchDatabasesRelations = relations(searchDatabases, ({ one, many 
 //         "SCREENING1_INCLUDED" | "FULLTEXT_NOT_RETRIEVED" | "SCREENING2_EXCLUDED" | "INCLUDED_FINAL"
 // openAccess: "Open" | "Closed" | ""
 // ----------------------------------------------------------------------------
-export const records = pgTable("records", {
+export const records = sqliteTable("records", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   databaseId: text("database_id").notNull().references(() => searchDatabases.id),
@@ -165,7 +167,7 @@ export const recordsRelations = relations(records, ({ one, many }) => ({
 // method: "DOI" | "TITLE_SIMILARITY"
 // status: "PENDING" | "CONFIRMED" | "REJECTED"
 // ----------------------------------------------------------------------------
-export const duplicateCandidates = pgTable("duplicate_candidates", {
+export const duplicateCandidates = sqliteTable("duplicate_candidates", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   recordAId: text("record_a_id").notNull().references(() => records.id),
@@ -189,7 +191,7 @@ export const duplicateCandidatesRelations = relations(duplicateCandidates, ({ on
 // Prescreening filters
 // type: "YEAR_RANGE" | "DOC_TYPE" | "LANGUAGE" | "FIELD" | "MANUAL"
 // ----------------------------------------------------------------------------
-export const prescreenFilterSteps = pgTable("prescreen_filter_steps", {
+export const prescreenFilterSteps = sqliteTable("prescreen_filter_steps", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   databaseId: text("database_id").references(() => searchDatabases.id),
@@ -212,7 +214,7 @@ export const prescreenFilterStepsRelations = relations(prescreenFilterSteps, ({ 
   exclusions: many(prescreenExclusions),
 }));
 
-export const prescreenExclusions = pgTable("prescreen_exclusions", {
+export const prescreenExclusions = sqliteTable("prescreen_exclusions", {
   id: id(),
   recordId: text("record_id").notNull().unique().references(() => records.id, { onDelete: "cascade" }),
   filterStepId: text("filter_step_id").notNull().references(() => prescreenFilterSteps.id, { onDelete: "cascade" }),
@@ -230,7 +232,7 @@ export const prescreenExclusionsRelations = relations(prescreenExclusions, ({ on
 // Screening phase 1
 // decision: "INCLUDE" | "EXCLUDE" | "PENDING"
 // ----------------------------------------------------------------------------
-export const screening1Decisions = pgTable("screening1_decisions", {
+export const screening1Decisions = sqliteTable("screening1_decisions", {
   id: id(),
   recordId: text("record_id").notNull().unique().references(() => records.id, { onDelete: "cascade" }),
   abstractRead: boolean("abstract_read").default(false),
@@ -251,7 +253,7 @@ export const screening1DecisionsRelations = relations(screening1Decisions, ({ on
 // Full-text retrieval
 // retrieved: null=pending, true/false
 // ----------------------------------------------------------------------------
-export const fullTextRetrievals = pgTable("full_text_retrievals", {
+export const fullTextRetrievals = sqliteTable("full_text_retrievals", {
   id: id(),
   recordId: text("record_id").notNull().unique().references(() => records.id, { onDelete: "cascade" }),
   retrieved: boolean("retrieved"),
@@ -273,7 +275,7 @@ export const fullTextRetrievalsRelations = relations(fullTextRetrievals, ({ one 
 // met: "YES" | "PARTIAL" | "NO"
 // decision: "SELECTED" | "EXCLUDED" | "PENDING"
 // ----------------------------------------------------------------------------
-export const criterionAssessments = pgTable("criterion_assessments", {
+export const criterionAssessments = sqliteTable("criterion_assessments", {
   id: id(),
   recordId: text("record_id").notNull().references(() => records.id, { onDelete: "cascade" }),
   criterionId: text("criterion_id").notNull().references(() => criteria.id, { onDelete: "cascade" }),
@@ -288,7 +290,7 @@ export const criterionAssessmentsRelations = relations(criterionAssessments, ({ 
   criterion: one(criteria, { fields: [criterionAssessments.criterionId], references: [criteria.id] }),
 }));
 
-export const qualityCriteria = pgTable("quality_criteria", {
+export const qualityCriteria = sqliteTable("quality_criteria", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   category: text("category").notNull(),
@@ -303,7 +305,7 @@ export const qualityCriteriaRelations = relations(qualityCriteria, ({ one, many 
   responses: many(qualityResponses),
 }));
 
-export const qualityResponses = pgTable("quality_responses", {
+export const qualityResponses = sqliteTable("quality_responses", {
   id: id(),
   recordId: text("record_id").notNull().references(() => records.id, { onDelete: "cascade" }),
   criterionId: text("criterion_id").notNull().references(() => qualityCriteria.id, { onDelete: "cascade" }),
@@ -318,7 +320,7 @@ export const qualityResponsesRelations = relations(qualityResponses, ({ one }) =
   criterion: one(qualityCriteria, { fields: [qualityResponses.criterionId], references: [qualityCriteria.id] }),
 }));
 
-export const screening2Decisions = pgTable("screening2_decisions", {
+export const screening2Decisions = sqliteTable("screening2_decisions", {
   id: id(),
   recordId: text("record_id").notNull().unique().references(() => records.id, { onDelete: "cascade" }),
   totalScore: real("total_score").default(0),
@@ -337,7 +339,7 @@ export const screening2DecisionsRelations = relations(screening2Decisions, ({ on
 // Extraction
 // fieldType: "TEXT" | "LONGTEXT" | "NUMBER" | "SELECT"
 // ----------------------------------------------------------------------------
-export const extractionFieldDefs = pgTable("extraction_field_defs", {
+export const extractionFieldDefs = sqliteTable("extraction_field_defs", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   key: text("key").notNull(),
@@ -352,7 +354,7 @@ export const extractionFieldDefsRelations = relations(extractionFieldDefs, ({ on
   values: many(extractionValues),
 }));
 
-export const extractionValues = pgTable("extraction_values", {
+export const extractionValues = sqliteTable("extraction_values", {
   id: id(),
   recordId: text("record_id").notNull().references(() => records.id, { onDelete: "cascade" }),
   fieldDefId: text("field_def_id").notNull().references(() => extractionFieldDefs.id, { onDelete: "cascade" }),
@@ -370,7 +372,7 @@ export const extractionValuesRelations = relations(extractionValues, ({ one }) =
 // Synthesis
 // noteType: "QUALITATIVE" | "QUANTITATIVE"
 // ----------------------------------------------------------------------------
-export const synthesisThemes = pgTable("synthesis_themes", {
+export const synthesisThemes = sqliteTable("synthesis_themes", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
@@ -383,7 +385,7 @@ export const synthesisThemesRelations = relations(synthesisThemes, ({ one, many 
   records: many(recordThemes),
 }));
 
-export const recordThemes = pgTable("record_themes", {
+export const recordThemes = sqliteTable("record_themes", {
   recordId: text("record_id").notNull().references(() => records.id, { onDelete: "cascade" }),
   themeId: text("theme_id").notNull().references(() => synthesisThemes.id, { onDelete: "cascade" }),
 }, (t) => ({
@@ -395,7 +397,7 @@ export const recordThemesRelations = relations(recordThemes, ({ one }) => ({
   theme: one(synthesisThemes, { fields: [recordThemes.themeId], references: [synthesisThemes.id] }),
 }));
 
-export const synthesisNotes = pgTable("synthesis_notes", {
+export const synthesisNotes = sqliteTable("synthesis_notes", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   noteType: text("note_type").notNull(),
@@ -413,7 +415,7 @@ export const synthesisNotesRelations = relations(synthesisNotes, ({ one }) => ({
 // Report
 // key: "INTRODUCTION" | "METHODOLOGY" | "RESULTS" | "DISCUSSION" | "LIMITATIONS" | "CONCLUSIONS"
 // ----------------------------------------------------------------------------
-export const reportSections = pgTable("report_sections", {
+export const reportSections = sqliteTable("report_sections", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   key: text("key").notNull(),
@@ -442,7 +444,7 @@ export const reportSectionsRelations = relations(reportSections, ({ one }) => ({
 //        "EXTRACTION" | "SYNTHESIS_THEME"
 // targetKey: null para SCREENING1; id de criterio/campo/tema para el resto.
 // ----------------------------------------------------------------------------
-export const aiSuggestions = pgTable("ai_suggestions", {
+export const aiSuggestions = sqliteTable("ai_suggestions", {
   id: id(),
   projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   recordId: text("record_id").notNull().references(() => records.id, { onDelete: "cascade" }),

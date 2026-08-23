@@ -14,34 +14,34 @@ así que la aritmética siempre cuadra.
 
 - **Next.js 14** (App Router) + TypeScript + React Server Components y Server Actions
 - **Tailwind CSS** para la interfaz
-- **PostgreSQL** como base de datos, vía **postgres.js** + **Drizzle ORM**
-  (compatible con cualquier proveedor de Postgres: Neon, Vercel Postgres,
-  Supabase, Railway, un servidor propio, etc.)
+- **SQLite local** como base de datos, vía **better-sqlite3** + **Drizzle ORM**
+  (no necesitas crear una base de datos externa para ejecutarlo)
 - **Recharts** para los gráficos bibliométricos
 - **docx** para exportar el informe final a Word
 
-Es una aplicación con backend y base de datos reales, desplegable en la nube
-(por ejemplo, Vercel) o ejecutable en tu propia máquina o servidor apuntando
-a cualquier base de datos Postgres.
+Es una aplicación con backend y base de datos real, ejecutable en cualquier
+máquina con Node.js. Los datos se guardan en `data/rsl.db` por defecto.
 
 ## Puesta en marcha
 
-Requiere Node.js 18 o superior y una base de datos Postgres (por ejemplo, un
-proyecto gratuito en [Neon](https://neon.tech)).
+Requiere Node.js 18 o superior.
 
 ```bash
+git clone https://github.com/icomexperuglobal-boop/ICOMEX-PER-.git
+cd ICOMEX-PER-
 npm install
-# Copia .env.example a .env y pon tu cadena de conexión en DATABASE_URL
-npm run db:push      # crea las tablas en la base de datos
-npm run seed         # (opcional) carga un proyecto de ejemplo con datos reales
+npm run setup        # crea las tablas y carga el proyecto de ejemplo
 npm run dev          # arranca la app en http://localhost:3000
 ```
 
 Abre `http://localhost:3000` en el navegador.
 
+Si quieres iniciar sin datos de ejemplo, usa `npm run db:push` en lugar de
+`npm run setup` y luego crea tu propio proyecto desde la interfaz.
+
 > **¿Ya tenías el proyecto instalado y acabas de actualizarlo?** Vuelve a
-> correr `npm run db:push` (agrega las tablas nuevas de IA sin borrar tus
-> datos) y reinicia `npm run dev`.
+> correr `npm run db:push` (agrega tablas nuevas sin borrar tus datos) y
+> reinicia `npm run dev`.
 
 ## Asistencia de IA (opcional)
 
@@ -111,6 +111,8 @@ No afecta a otros proyectos que hayas creado tú.
 ```bash
 npm run build         # build de producción
 npm run start          # sirve el build de producción
+npm run setup          # crea tablas y carga el proyecto demo
+npm run seed           # recarga solo el proyecto demo
 npm run db:studio      # explorador visual de la base de datos (Drizzle Studio)
 npm run db:reset        # borra la base de datos y vuelve a crear las tablas vacías
 ```

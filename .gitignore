@@ -9,3 +9,4 @@ data/*.db
 data/*.db-*
 .env
 .env.local
+tools/cloudflared.exe

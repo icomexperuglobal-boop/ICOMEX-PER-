@@ -1,29 +1,29 @@
-import postgres from "postgres";
-import { drizzle } from "drizzle-orm/postgres-js";
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import fs from "fs";
+import path from "path";
 import * as schema from "./schema";
 
-const DATABASE_URL = process.env.DATABASE_URL;
-
-if (!DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set");
-}
+const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "rsl.db");
 
 declare global {
   // eslint-disable-next-line no-var
-  var __rslPg: ReturnType<typeof postgres> | undefined;
+  var __rslSqlite: Database.Database | undefined;
+}
+
+function createConnection() {
+  const dir = path.dirname(DB_PATH);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+
+  const sqlite = new Database(DB_PATH);
+  sqlite.pragma("journal_mode = WAL");
+  sqlite.pragma("foreign_keys = ON");
+  return sqlite;
 }
 
 // Reuse the connection across Next.js dev hot-reloads.
-const client =
-  global.__rslPg ??
-  postgres(DATABASE_URL, {
-    max: 1,
-  });
+const sqlite = global.__rslSqlite ?? createConnection();
+if (process.env.NODE_ENV !== "production") global.__rslSqlite = sqlite;
 
-if (process.env.NODE_ENV !== "production") {
-  global.__rslPg = client;
-}
-
-export const db = drizzle(client, { schema });
-
-export { client };
+export const db = drizzle(sqlite, { schema });
+export { sqlite };
