@@ -26,6 +26,14 @@ máquina con Node.js. Los datos se guardan en `data/rsl.db` por defecto.
 
 Requiere Node.js 18 o superior.
 
+### En Windows, modo facil
+
+Despues de clonar o descargar el ZIP, abre `INICIAR-ICOMEX.bat` con doble clic.
+Ese archivo instala dependencias, crea la base de datos local, carga el proyecto
+demo si todavia no existe y abre `http://localhost:3000`.
+
+### Por terminal
+
 ```bash
 git clone https://github.com/icomexperuglobal-boop/ICOMEX-PER-.git
 cd ICOMEX-PER-
