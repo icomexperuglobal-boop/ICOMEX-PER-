@@ -9,6 +9,21 @@ echo  ICOMEX PER - inicio local
 echo ==========================================
 echo.
 
+if not exist "package.json" (
+  echo No se encontro package.json en esta carpeta.
+  echo.
+  echo IMPORTANTE:
+  echo No abras este archivo desde WinRAR, ZIP o una carpeta temporal.
+  echo Primero extrae/copiala carpeta completa del proyecto y luego abre:
+  echo INICIAR-ICOMEX.bat
+  echo.
+  echo Carpeta actual:
+  echo %cd%
+  echo.
+  pause
+  exit /b 1
+)
+
 where node >nul 2>nul
 if errorlevel 1 (
   echo Node.js no esta instalado.

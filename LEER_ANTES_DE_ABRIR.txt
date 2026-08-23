@@ -1,0 +1,24 @@
+IMPORTANTE - ICOMEX PER
+
+No abras INICIAR-ICOMEX.bat desde WinRAR, ZIP, RAR ni una carpeta temporal.
+
+Primero debes tener la carpeta completa del proyecto extraida/copiadada en tu
+computadora. Dentro de esa carpeta deben verse, entre otros:
+
+- INICIAR-ICOMEX.bat
+- package.json
+- package-lock.json
+- src
+- public
+- seed-data
+- data
+
+Cuando veas esos archivos juntos, abre INICIAR-ICOMEX.bat con doble clic.
+
+La primera vez puede tardar varios minutos porque instala dependencias.
+Cuando termine, se abrira una pagina tipo:
+
+http://localhost:3000
+
+Si aparece un error 404 en Chrome, cierra esa pestana y vuelve a abrir
+INICIAR-ICOMEX.bat desde la carpeta completa.
