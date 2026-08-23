@@ -48,11 +48,18 @@ if not exist "data\rsl.db" (
   )
 )
 
+if exist ".next" (
+  echo Limpiando cache anterior de Next.js...
+  rmdir /s /q ".next"
+)
+
+for /f %%P in ('powershell -NoProfile -Command "$p=3000; while (Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue) { $p++ }; $p"') do set PORT=%%P
+
 echo.
-echo La app se abrira en http://localhost:3000
+echo La app se abrira en http://localhost:%PORT%
 echo Para detenerla, cierra esta ventana o presiona Ctrl+C.
 echo.
-start "" "http://localhost:3000"
-call npm.cmd run dev
+start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 10; Start-Process 'http://localhost:%PORT%'"
+call npm.cmd run dev -- --hostname 127.0.0.1 --port %PORT%
 
 pause
