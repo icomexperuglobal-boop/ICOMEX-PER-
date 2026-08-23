@@ -28,7 +28,7 @@ if errorlevel 1 (
 
 if not exist "node_modules" (
   echo Instalando dependencias...
-  call npm.cmd install
+  call npm.cmd install --strict-ssl=false
   if errorlevel 1 (
     echo.
     echo Error instalando dependencias.
