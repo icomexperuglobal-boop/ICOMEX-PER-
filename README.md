@@ -14,34 +14,30 @@ así que la aritmética siempre cuadra.
 
 - **Next.js 14** (App Router) + TypeScript + React Server Components y Server Actions
 - **Tailwind CSS** para la interfaz
-- **SQLite** como base de datos, vía **better-sqlite3** + **Drizzle ORM** (sin
-  dependencias binarias externas — todo corre localmente sin necesitar red)
+- **PostgreSQL** como base de datos, vía **postgres.js** + **Drizzle ORM**
+  (compatible con cualquier proveedor de Postgres: Neon, Vercel Postgres,
+  Supabase, Railway, un servidor propio, etc.)
 - **Recharts** para los gráficos bibliométricos
 - **docx** para exportar el informe final a Word
 
-Es una aplicación con backend y base de datos reales, pensada para instalarse
-y ejecutarse en tu propia máquina o servidor (no depende de ningún servicio en
-la nube de terceros).
+Es una aplicación con backend y base de datos reales, desplegable en la nube
+(por ejemplo, Vercel) o ejecutable en tu propia máquina o servidor apuntando
+a cualquier base de datos Postgres.
 
 ## Puesta en marcha
 
-Requiere Node.js 18 o superior.
+Requiere Node.js 18 o superior y una base de datos Postgres (por ejemplo, un
+proyecto gratuito en [Neon](https://neon.tech)).
 
 ```bash
 npm install
-npm run db:push      # crea las tablas en data/rsl.db
+# Copia .env.example a .env y pon tu cadena de conexión en DATABASE_URL
+npm run db:push      # crea las tablas en la base de datos
 npm run seed         # (opcional) carga un proyecto de ejemplo con datos reales
 npm run dev          # arranca la app en http://localhost:3000
 ```
 
-> **Si `npm install` falla al compilar `better-sqlite3`** (error relacionado con
-> `node-gyp` o `node-gyp rebuild`): no hace falta compilar nada, el paquete ya
-> incluye binarios precompilados para todos los sistemas operativos habituales.
-> Ese intento de compilación es un comportamiento por defecto de npm que puedes
-> evitar con `npm install --ignore-scripts`.
-
-Abre `http://localhost:3000` en el navegador. La base de datos vive en
-`data/rsl.db` — es un único archivo, fácil de respaldar o compartir.
+Abre `http://localhost:3000` en el navegador.
 
 > **¿Ya tenías el proyecto instalado y acabas de actualizarlo?** Vuelve a
 > correr `npm run db:push` (agrega las tablas nuevas de IA sin borrar tus

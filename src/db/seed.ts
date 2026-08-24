@@ -17,7 +17,7 @@
 // ============================================================================
 import path from "path";
 import * as XLSX from "xlsx";
-import { db, sqlite } from "./client";
+import { db, client } from "./client";
 import {
   projects,
   protocols,
@@ -385,5 +385,5 @@ main()
     process.exitCode = 1;
   })
   .finally(() => {
-    sqlite.close();
+    client.end();
   });
